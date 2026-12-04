@@ -11,6 +11,9 @@ const minProductPrice = Math.min(...products.map(p => Math.min(...Object.values(
   title="Your Cart — Mayan Origin Coffee"
   description="Review your order and check out securely. Free shipping + a free tee on orders over $120. Specialty Mayan coffee packed fresh in Honduras."
 >
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+  </Fragment>
 
   <div class="cart-wrap container">
 
