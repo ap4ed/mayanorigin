@@ -13,30 +13,6 @@ if (!product) return Astro.redirect('/shop/');
 
 const otherProducts = products.filter(p => p.slug !== product.slug);
 
-const bundleMap: Record<string, { name: string; description: string; price: number }[]> = {
-  balam: [
-    { name: 'Cacao Nibs', description: 'Raw Honduran cacao nibs', price: 12 },
-    { name: 'Jimerito Honey', description: 'Raw highland honey from Copán', price: 14 },
-  ],
-  mut: [
-    { name: 'Vanilla Beans', description: 'Whole vanilla beans, Grade A', price: 16 },
-    { name: 'Jimerito Honey', description: 'Raw highland honey from Copán', price: 14 },
-  ],
-  kukulkan: [
-    { name: 'Cacao Nibs', description: 'Raw Honduran cacao nibs', price: 12 },
-    { name: 'Vanilla Beans', description: 'Whole vanilla beans, Grade A', price: 16 },
-  ],
-  'welchez-house-blend': [],
-  'welchez-santa-isabel': [],
-  'welchez-seasonal-blend': [],
-  'welchez-signature-blend': [],
-  'cafe-maya-coffee-club': [],
-  'cafe-maya-reserva': [],
-  'sigua-finca-el-zapote': [],
-  'mythoz-classic': [],
-};
-
-const bundleItems = bundleMap[product.slug] ?? [];
 
 const brewGuide: Record<string, string[]> = {
   balam: [
@@ -308,7 +284,7 @@ const specs: Record<string, Record<string, string>> = {
 const productHighlights = highlights[product.slug] ?? [];
 const productSpecs = specs[product.slug] ?? {};
 const productBrewGuide = brewGuide[product.slug] ?? [];
-const bundleTotal = Object.values(product.prices)[0] + bundleItems.reduce((s, i) => s + i.price, 0);
+
 ---
 
 <BaseLayout
@@ -617,35 +593,6 @@ const bundleTotal = Object.values(product.prices)[0] + bundleItems.reduce((s, i)
       </div>
     </section>
 
-    <!-- Frequently Bought Together -->
-    {bundleItems.length > 0 && (
-      <section class="bundle-section">
-        <h2>Frequently Bought Together</h2>
-        <div class="bundle-row">
-          <div class="bundle-item">
-            <div class="bundle-img-placeholder">☕</div>
-            <p class="bundle-name">{product.name}</p>
-            <p class="bundle-price">${Object.values(product.prices)[0]}</p>
-          </div>
-          {bundleItems.map(item => (
-            <>
-              <span class="bundle-plus" aria-hidden="true">+</span>
-              <div class="bundle-item">
-                <div class="bundle-img-placeholder">🌿</div>
-                <p class="bundle-name">{item.name}</p>
-                <p class="bundle-desc">{item.description}</p>
-                <p class="bundle-price">${item.price}</p>
-              </div>
-            </>
-          ))}
-        </div>
-        <div class="bundle-cta">
-          <p class="bundle-total">Bundle total: <strong>${bundleTotal}</strong></p>
-          <button class="btn btn-primary" id="addBundle">Add All to Cart</button>
-        </div>
-      </section>
-    )}
-
     <!-- You May Also Like -->
     <section class="also-like-section">
       <h2>You May Also Like</h2>
@@ -768,10 +715,7 @@ const bundleTotal = Object.values(product.prices)[0] + bundleItems.reduce((s, i)
     }
   });
 
-  // Add Bundle — placeholder
-  document.getElementById('addBundle')?.addEventListener('click', () => {
-    document.getElementById('addToCart')?.click();
-  });
+
 
   updatePrice();
 
@@ -1179,80 +1123,6 @@ const bundleTotal = Object.values(product.prices)[0] + bundleItems.reduce((s, i)
   }
   .review-placeholder p { margin: 0 0 0.25rem; color: var(--muted); font-family: 'DM Sans', sans-serif; }
   .review-sub { font-size: 0.85rem; }
-
-  /* Bundle */
-  .bundle-section {
-    padding: 2.5rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .bundle-section h2 { font-size: 1.25rem; margin-bottom: 1.5rem; }
-
-  .bundle-row {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-  }
-
-  .bundle-item {
-    text-align: center;
-    max-width: 140px;
-  }
-
-  .bundle-img-placeholder {
-    width: 100px;
-    height: 100px;
-    background: var(--cream);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.5rem;
-    margin: 0 auto 0.5rem;
-    border: 1px solid var(--border);
-  }
-
-  .bundle-name {
-    font-weight: 600;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    margin: 0 0 0.15rem;
-    color: var(--text);
-  }
-  .bundle-desc {
-    font-size: 0.78rem;
-    color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
-    margin: 0 0 0.25rem;
-  }
-  .bundle-price {
-    font-weight: 700;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    color: var(--green);
-    margin: 0;
-  }
-
-  .bundle-plus {
-    font-size: 1.5rem;
-    color: var(--muted);
-    font-weight: 300;
-  }
-
-  .bundle-cta {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-  }
-
-  .bundle-total {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.95rem;
-    color: var(--muted);
-    margin: 0;
-  }
-  .bundle-total strong { color: var(--green); }
 
   /* Also like */
   .also-like-section { padding: 2.5rem 0; }
