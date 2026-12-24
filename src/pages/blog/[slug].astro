@@ -22,8 +22,11 @@ const relatedProduct = entry.data.relatedProduct
   : undefined;
 
 const allPosts = (await getCollection('blog'))
-  .filter(p => p.slug !== slug)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .filter(p => p.id !== slug)
+  // Same-category posts first, then newest
+  .sort((a, b) =>
+    Number(b.data.category === entry.data.category) - Number(a.data.category === entry.data.category)
+    || b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
 const categoryLabels: Record<string, string> = {
@@ -44,7 +47,7 @@ const categoryLabels: Record<string, string> = {
     <!-- Article schema -->
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
-      "@type": entry.data.category === 'recipes' ? "HowTo" : "Article",
+      "@type": "Article",
       "headline": entry.data.title,
       "description": entry.data.description,
       "datePublished": entry.data.pubDate.toISOString(),
@@ -90,35 +93,36 @@ const categoryLabels: Record<string, string> = {
       <script type="application/ld+json" set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Recipe",
-        "name": "Authentic Mayan Hot Chocolate",
-        "description": "The original Mayan hot chocolate — spiced, bitter, and ceremonial. Made with raw cacao, chili, honey, and cinnamon.",
+        "name": "Mayan Hot Chocolate",
+        "description": "Mayan hot chocolate made with cacao, water, chili and honey, poured to create a layer of foam.",
         "image": "https://mayanorigin.com/images/blog/mayan-hot-chocolate.jpg",
         "author": { "@type": "Organization", "name": "Mayan Origin Coffee" },
         "datePublished": "2026-09-20",
+        "dateModified": "2026-12-24",
         "prepTime": "PT5M",
         "cookTime": "PT5M",
         "totalTime": "PT10M",
-        "recipeYield": "1 serving",
+        "recipeYield": "1 cup",
         "recipeCategory": "Beverage",
         "recipeCuisine": "Mayan",
-        "keywords": "mayan hot chocolate, hot cocoa drink recipe, ancient cacao drink, xocolatl",
+        "keywords": "mayan hot chocolate, cacao drink, chili hot chocolate",
         "recipeIngredient": [
-          "2 tablespoons raw cacao powder",
-          "1 cup water or oat milk",
-          "1 small dried chili (árbol or ancho)",
-          "½ teaspoon cinnamon",
-          "Pinch of sea salt",
-          "1 teaspoon Jimerito honey",
-          "¼ teaspoon vanilla extract (optional)"
+          "1 cup (240 ml) water",
+          "2 tablespoons unsweetened cacao powder",
+          "1 small dried ancho or árbol chili, or a small pinch of cayenne",
+          "1 to 2 teaspoons honey",
+          "¼ teaspoon vanilla extract (optional)",
+          "Pinch of ground allspice (optional)",
+          "Pinch of salt",
+          "½ teaspoon cinnamon (optional)"
         ],
         "recipeInstructions": [
-          { "@type": "HowToStep", "name": "Heat the liquid", "text": "Warm the water or oat milk in a small saucepan over medium heat — do not boil." },
-          { "@type": "HowToStep", "name": "Dissolve the cacao", "text": "Whisk in the cacao powder until fully dissolved." },
-          { "@type": "HowToStep", "name": "Add spices", "text": "Add the chili, cinnamon, and salt. Simmer 3 minutes." },
-          { "@type": "HowToStep", "name": "Froth", "text": "Remove chili. Whisk vigorously to create a light froth." },
-          { "@type": "HowToStep", "name": "Serve", "text": "Pour into a cup and sweeten with honey to taste." }
-        ],
-        "nutrition": { "@type": "NutritionInformation", "calories": "60 calories" }
+          { "@type": "HowToStep", "name": "Steep the chili", "text": "Remove the seeds from the chili and simmer it gently in the water for 3 minutes." },
+          { "@type": "HowToStep", "name": "Whisk in the cacao", "text": "Take out the chili. Lower the heat and whisk in the cacao, salt and any spices until smooth, keeping it below a boil." },
+          { "@type": "HowToStep", "name": "Sweeten", "text": "Take the pan off the heat and stir in the honey and vanilla." },
+          { "@type": "HowToStep", "name": "Make the foam", "text": "Pour the drink back and forth between two heatproof jugs, or use a molinillo or milk frother." },
+          { "@type": "HowToStep", "name": "Serve", "text": "Serve right away, while the foam holds." }
+        ]
       })} />
     )}
   </slot>
@@ -142,8 +146,13 @@ const categoryLabels: Record<string, string> = {
           <span class="cat-tag">{categoryLabels[entry.data.category]}</span>
           <h1>{entry.data.title}</h1>
           <time class="post-date" datetime={entry.data.pubDate.toISOString()}>
-            {entry.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            {entry.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
           </time>
+          {entry.data.updatedDate && (
+            <time class="post-date" datetime={entry.data.updatedDate.toISOString()}>
+              Updated {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+            </time>
+          )}
           <span class="post-author">By Mayan Origin Coffee Co.</span>
           {entry.data.image && (
             <img
@@ -308,6 +317,9 @@ const categoryLabels: Record<string, string> = {
   .prose li { margin-bottom: 0.4rem; }
   .prose strong { color: var(--green); font-weight: 600; }
   .prose a { color: var(--gold); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.95rem; line-height: 1.5; }
+  .prose :global(th), .prose :global(td) { text-align: left; vertical-align: top; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  .prose :global(th) { color: var(--green); }
   .prose hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
   .prose blockquote {
     border-left: 3px solid var(--gold);

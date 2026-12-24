@@ -23,58 +23,9 @@ const link = buildAmazonUrl(product.asin);
 const imageUrl = product.image
   ?? `https://ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=${product.asin}&Format=_SL250_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=mayanorigin-20`;
 
-const numericPrice = product.price ? parseFloat(product.price.replace(/[^0-9.]/g, '')) : null;
-
-const productSchema = numericPrice ? {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: product.name,
-  description: product.tagline,
-  brand: { '@type': 'Brand', name: product.brand },
-  image: imageUrl,
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: product.rating,
-    reviewCount: product.reviews.replace(/[^0-9]/g, ''),
-    bestRating: '5',
-  },
-  review: {
-    '@type': 'Review',
-    author: { '@type': 'Organization', name: 'Mayan Origin Coffee' },
-    reviewBody: product.why,
-  },
-  offers: {
-    '@type': 'Offer',
-    url: link,
-    priceCurrency: 'USD',
-    price: numericPrice.toFixed(2),
-    availability: 'https://schema.org/InStock',
-    seller: { '@type': 'Organization', name: 'Amazon' },
-    hasMerchantReturnPolicy: {
-      '@type': 'MerchantReturnPolicy',
-      applicableCountry: 'US',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 30,
-      returnMethod: 'https://schema.org/ReturnByMail',
-      returnFees: 'https://schema.org/FreeReturn',
-    },
-    shippingDetails: {
-      '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'USD' },
-      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
-      deliveryTime: {
-        '@type': 'ShippingDeliveryTime',
-        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' },
-      },
-    },
-  },
-} : null;
+// No Product/Review structured data here on purpose: these are Amazon's products and
+// ratings, and Google only allows review markup for ratings collected on this site.
 ---
-
-{productSchema && (
-  <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
-)}
 
 <div class="apc-card">
   {badge && (
@@ -82,7 +33,7 @@ const productSchema = numericPrice ? {
   )}
   <div class="apc-inner">
     <div class="apc-img-wrap">
-      <a href={link} target="_blank" rel="noopener nofollow">
+      <a href={link} target="_blank" rel="noopener nofollow sponsored">
         <img
           src={imageUrl}
           alt={product.name}
@@ -94,7 +45,7 @@ const productSchema = numericPrice ? {
     </div>
     <div class="apc-body">
       <h3 class="apc-name">
-        <a href={link} target="_blank" rel="noopener nofollow">{product.name}</a>
+        <a href={link} target="_blank" rel="noopener nofollow sponsored">{product.name}</a>
       </h3>
       <p class="apc-tagline">{product.tagline}</p>
       <div class="apc-rating">
