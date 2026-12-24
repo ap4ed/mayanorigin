@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LaunchSignup from '../../components/LaunchSignup.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { getCollection, getEntry, render } from 'astro:content';
 import { getProductBySlug, products } from '../../data/products';
@@ -169,6 +170,7 @@ const categoryLabels: Record<string, string> = {
         <div class="prose">
           <Content />
         </div>
+        <LaunchSignup />
       </article>
 
       <!-- Sidebar -->
@@ -176,13 +178,13 @@ const categoryLabels: Record<string, string> = {
 
         {relatedProduct && (
           <div class="sidebar-card">
-            <p class="sidebar-label">Featured Product</p>
+            <p class="sidebar-label">Featured Coffee</p>
             <ProductCard product={relatedProduct} />
           </div>
         )}
 
         <div class="sidebar-card">
-          <p class="sidebar-label">Shop Our Coffees</p>
+          <p class="sidebar-label">Launching February 2027</p>
           <div class="sidebar-products">
             {products.slice(0, 2).map(p => (
               <a href={`/shop/${p.slug}/`} class="sidebar-product-link">

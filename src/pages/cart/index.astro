@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products } from '../../data/products';
+import { products, STORE_OPEN } from '../../data/products';
+
+if (!STORE_OPEN) return Astro.redirect('/shop/');
 
 const productImageMap = Object.fromEntries(products.map(p => [p.slug, p.image]));
 const minProductPrice = Math.min(...products.map(p => Math.min(...Object.values(p.prices))));

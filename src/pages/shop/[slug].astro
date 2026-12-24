@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products, getProductBySlug } from '../../data/products';
+import { products, getProductBySlug, isOrderable } from '../../data/products';
 
 export function getStaticPaths() {
   return products.map(p => ({ params: { slug: p.slug } }));
@@ -11,6 +11,7 @@ const { slug } = Astro.params;
 const product = getProductBySlug(slug!);
 if (!product) return Astro.redirect('/shop/');
 
+const orderable = isOrderable(product);
 const otherProducts = products.filter(p => p.slug !== product.slug);
 
 
@@ -96,28 +97,22 @@ const brewGuide: Record<string, string[]> = {
 
 const highlights: Record<string, string[]> = {
   balam: [
-    'Private label by Mayan Origin Coffee Co.',
-    'Single-origin from the Mayan Highlands of Copán, Honduras — 1,300–1,700 masl',
-    'Washed process — clean, balanced, zero defects',
-    'Tasting notes: brown sugar, toasted almond, clean citrus finish',
-    'Packed fresh to order in Honduras',
-    'Not available in any US store — exclusive to mayanorigin.com',
+    'Medium roast by Mayan Origin Coffee Co.',
+    'Launching February 2027',
+    'Planned origin: the highlands of Copán, Honduras',
+    'Named for the Maya word for jaguar',
   ],
   mut: [
-    'Private label by Mayan Origin Coffee Co.',
-    'Single-origin from the Mayan Highlands of Copán, Honduras — 1,300–1,700 masl',
-    'Natural process — fruit-forward, bright, complex',
-    'Tasting notes: jasmine, orange blossom, stone fruit, honey finish',
-    'Packed fresh to order in Honduras',
-    'Not available in any US store — exclusive to mayanorigin.com',
+    'Light roast by Mayan Origin Coffee Co.',
+    'Launching February 2027',
+    'Planned origin: the highlands of Copán, Honduras',
+    'Named for the bird and omen of Maya writing',
   ],
   kukulkan: [
-    'Private label by Mayan Origin Coffee Co.',
-    'Single-origin from the Mayan Highlands of Copán, Honduras — 1,300–1,700 masl',
-    'Washed process — bold, intense, full-bodied',
-    'Tasting notes: dark chocolate, smoky cedar, dried cherry',
-    'Packed fresh to order in Honduras',
-    'Not available in any US store — exclusive to mayanorigin.com',
+    'Dark roast by Mayan Origin Coffee Co.',
+    'Launching February 2027',
+    'Planned origin: the highlands of Copán, Honduras',
+    'Named for the feathered serpent of the Maya',
   ],
   'welchez-house-blend': [
     'Honduras arabica grown at 1,000–1,300 masl',
@@ -179,34 +174,22 @@ const highlights: Record<string, string[]> = {
 
 const specs: Record<string, Record<string, string>> = {
   balam: {
-    Origin: 'Mayan Highlands, Copán, Honduras',
+    'Planned origin': 'Copán, Honduras',
     Roast: 'Medium',
-    Process: 'Washed',
-    Altitude: '1,300–1,700 masl',
-    Variety: 'Arabica (Catuaí, Lempira)',
-    'Tasting Notes': 'Brown sugar, toasted almond, clean citrus',
-    'Net Weight': '16oz (454g)',
-    'Packed': 'Fresh to order in Honduras',
+    Launch: 'February 2027',
+    Producer: 'To be announced',
   },
   mut: {
-    Origin: 'Mayan Highlands, Copán, Honduras',
+    'Planned origin': 'Copán, Honduras',
     Roast: 'Light',
-    Process: 'Natural',
-    Altitude: '1,300–1,700 masl',
-    Variety: 'Arabica (Bourbon, Catuaí)',
-    'Tasting Notes': 'Jasmine, orange blossom, stone fruit, honey finish',
-    'Net Weight': '16oz (454g)',
-    'Packed': 'Fresh to order in Honduras',
+    Launch: 'February 2027',
+    Producer: 'To be announced',
   },
   kukulkan: {
-    Origin: 'Mayan Highlands, Copán, Honduras',
+    'Planned origin': 'Copán, Honduras',
     Roast: 'Dark',
-    Process: 'Washed',
-    Altitude: '1,300–1,700 masl',
-    Variety: 'Arabica (Catuaí, IHCAFE 90)',
-    'Tasting Notes': 'Dark chocolate, smoky cedar, dried cherry',
-    'Net Weight': '16oz (454g)',
-    'Packed': 'Fresh to order in Honduras',
+    Launch: 'February 2027',
+    Producer: 'To be announced',
   },
   'welchez-house-blend': {
     Origin: 'Honduras',
@@ -293,8 +276,8 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
   ogType="product"
 >
   <slot name="head">
-    <!-- Product schema -->
-    <script type="application/ld+json" set:html={JSON.stringify({
+    <!-- Product schema: only when it can really be bought -->
+    {orderable && <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Product",
       "name": `${product.name} — ${product.roast} Coffee`,
@@ -343,7 +326,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
         },
         "url": `https://mayanorigin.com/shop/${product.slug}/`
       }))
-    })} />
+    })} />}
 
     <!-- BreadcrumbList schema -->
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -370,7 +353,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
                   `Best brewing tip for ${product.name}?`,
           "acceptedAnswer": { "@type": "Answer", "text": step }
         })),
-        {
+        ...(!orderable ? [] : [{
           "@type": "Question",
           "name": `How long does shipping take for ${product.name}?`,
           "acceptedAnswer": { "@type": "Answer", "text": `${product.name} ships directly from Honduras via DHL Express. Delivery to the United States typically takes 5 to 10 business days. Shipping costs $35 per order, or is free on orders over $120.` }
@@ -384,7 +367,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
           "@type": "Question",
           "name": `Is ${product.name} available in the United States?`,
           "acceptedAnswer": { "@type": "Answer", "text": `${product.name} is exclusively available through Mayan Origin at mayanorigin.com. It is not sold in US retail stores. Orders ship directly from Honduras to your door via DHL Express.` }
-        }
+        }])
       ]
     })} />
   </slot>
@@ -426,11 +409,24 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
 
         <!-- Flavor chips -->
         <div class="flavor-chips">
-          {productHighlights.slice(2, 3)[0]?.replace('Tasting notes: ', '').split(', ').map(note => (
+          {productHighlights.find(h => h.startsWith('Tasting notes: '))?.replace('Tasting notes: ', '').split(', ').map(note => (
             <span class="chip">{note}</span>
           ))}
         </div>
 
+        {!orderable && (
+          <div class="not-for-sale">
+            <p class="nfs-title">{product.comingSoon ? 'Launching February 2027' : 'Not available yet'}</p>
+            <p>
+              {product.comingSoon
+                ? `Leave your email and we'll write to you when ${product.name} is ready.`
+                : `We don't sell this coffee yet, and Mayan Origin is independent of ${product.brand}. Leave your email and we'll tell you if we start carrying it.`}
+            </p>
+            <button type="button" class="btn btn-primary btn-full" data-notify={product.name}>Notify Me</button>
+          </div>
+        )}
+
+        {orderable && <Fragment>
         <!-- Live price -->
         <div class="live-price">
           <span class="price-display" id="priceDisplay">$17</span>
@@ -496,6 +492,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Ships within 3 business days from Honduras
         </p>
+        </Fragment>}
       </div>
     </div>
 
@@ -516,7 +513,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
       <!-- Ingredients -->
       <section class="pdp-section">
         <h2>Ingredients</h2>
-        <p>{product.ingredients ?? '100% Single-Origin Arabica Coffee — Copán, Honduras. Nothing added. Nothing removed.'}</p>
+        <p>{product.ingredients ?? 'Arabica coffee. Nothing added.'}</p>
       </section>
 
       <!-- Item Details -->
@@ -532,6 +529,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
         </dl>
       </section>
 
+      {orderable && <Fragment>
       <!-- Weight & Packaging -->
       <section class="pdp-section">
         <h2>Weight &amp; Packaging</h2>
@@ -562,6 +560,8 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
         </table>
       </section>
 
+      </Fragment>}
+
       <!-- Brew Guide -->
       <section class="pdp-section">
         <h2>Brew Guide</h2>
@@ -572,6 +572,7 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
         </ul>
       </section>
 
+      {orderable && <Fragment>
       <!-- Shipping & Returns -->
       <section class="pdp-section">
         <h2>Shipping &amp; Returns</h2>
@@ -582,8 +583,10 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
           <li><span class="check">✓</span> Tracking number sent by email once shipped</li>
         </ul>
       </section>
+      </Fragment>}
     </div>
 
+    {orderable && <Fragment>
     <!-- Reviews placeholder -->
     <section class="reviews-section">
       <h2>Customer Reviews</h2>
@@ -592,6 +595,8 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
         <p class="review-sub">Reviews will appear here once customers share their experience.</p>
       </div>
     </section>
+
+    </Fragment>}
 
     <!-- You May Also Like -->
     <section class="also-like-section">
@@ -673,8 +678,8 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
       }
       localStorage.setItem('mo_cart', JSON.stringify(cart));
       window.dispatchEvent(new Event('mo:cart-updated'));
-      if (typeof (window as any).gtag === 'function') {
-        (window as any).gtag('event', 'add_to_cart', {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'add_to_cart', {
           currency: 'USD',
           value: price * qty,
           items: [{ item_id: slug, item_name: productName, price, quantity: qty }],
@@ -722,6 +727,10 @@ const productBrewGuide = brewGuide[product.slug] ?? [];
 </script>
 
 <style>
+  .not-for-sale { background: #f0ebe3; border-radius: 8px; padding: 1.25rem; font-family: 'DM Sans', sans-serif; line-height: 1.6; }
+  .not-for-sale p { margin: 0 0 1rem; }
+  .not-for-sale .nfs-title { font-weight: 700; color: var(--green); margin-bottom: 0.35rem; }
+
   .pdp-wrap {
     padding-top: 1.5rem;
     padding-bottom: 5rem;

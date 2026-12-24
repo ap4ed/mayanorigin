@@ -10,7 +10,10 @@ export interface Product {
   prices: Record<string, number>;
   image: string;
   brand?: string;
+  /** Our own coffee, launching February 2027. Remove when it goes on sale. */
   comingSoon?: boolean;
+  /** Partner coffee with no supply agreement yet. Remove when there is real stock. */
+  notForSale?: boolean;
   metaTitle?: string;
   metaDescription?: string;
   ingredients?: string;
@@ -24,51 +27,51 @@ export const products: Product[] = [
     name: 'Balam',
     subtitle: 'El Jaguar',
     description:
-      'Perfectly balanced and deeply satisfying. Notes of brown sugar, toasted almond, and a clean citrus finish — a medium roast that earns its place in your daily ritual. Named for the Mayan jaguar god, Balam is single origin from the highlands of Copán, Honduras.',
+      'Our own medium roast, launching in February 2027. Named for the Maya word for jaguar. We plan to source it from the highlands of Copán, Honduras, and will publish the producer, altitude and tasting notes before it goes on sale.',
     roast: 'Medium Roast',
-    origin: 'Copán, Honduras',
-    process: 'Washed',
-    altitude: '1,300–1,700 masl',
+    origin: 'Copán, Honduras (planned)',
+    process: 'To be confirmed',
+    altitude: 'To be confirmed',
     prices: { 'Whole Bean 16oz': 52 },
     image: '/images/balam.jpg',
     brand: 'Mayan Origin Coffee Co.',
     comingSoon: true,
-    metaTitle: 'Balam Medium Roast — Single Origin Honduras Coffee | Mayan Origin',
-    metaDescription: 'Balam Medium Roast — single origin specialty coffee from the Mayan Highlands of Copán, Honduras. 1,300–1,700 masl. Brown sugar, toasted almond, clean citrus. Private label by Mayan Origin Coffee Co. Ships direct from Honduras.',
+    metaTitle: 'Balam Medium Roast Honduras Coffee, Launching 2027 | Mayan Origin',
+    metaDescription: 'Balam is a medium roast from Mayan Origin, launching in February 2027. Named for the Maya word for jaguar. Join the list and we will email you when it is ready.',
   },
   {
     slug: 'mut',
     name: 'Mut',
     subtitle: 'El Ave Sagrada',
     description:
-      'Bright and luminous. Floral notes of jasmine and orange blossom, with a delicate stone fruit sweetness and a clean, honey-like finish. Named for the sacred bird of Mayan prophecy — light, alive, and full of clarity. Single origin from the highlands of Copán, Honduras.',
+      'Our own light roast, launching in February 2027. Named for the bird and omen of Maya writing. We plan to source it from the highlands of Copán, Honduras, and will publish the producer, altitude and tasting notes before it goes on sale.',
     roast: 'Light Roast',
-    origin: 'Copán, Honduras',
-    process: 'Natural',
-    altitude: '1,300–1,700 masl',
+    origin: 'Copán, Honduras (planned)',
+    process: 'To be confirmed',
+    altitude: 'To be confirmed',
     prices: { 'Whole Bean 16oz': 52 },
     image: '/images/mut.jpg',
     brand: 'Mayan Origin Coffee Co.',
     comingSoon: true,
-    metaTitle: 'Mut Light Roast — Single Origin Honduras Coffee | Mayan Origin',
-    metaDescription: 'Mut Light Roast — single origin specialty coffee from the Mayan Highlands of Copán, Honduras. 1,300–1,700 masl. Jasmine, orange blossom, stone fruit, honey finish. Private label by Mayan Origin Coffee Co. Ships direct from Honduras.',
+    metaTitle: 'Mut Light Roast Honduras Coffee, Launching 2027 | Mayan Origin',
+    metaDescription: 'Mut is a light roast from Mayan Origin, launching in February 2027. Named for the bird and omen of Maya writing. Join the list and we will email you when it is ready.',
   },
   {
     slug: 'kukulkan',
     name: 'Kukulkan',
     subtitle: 'La Serpiente Emplumada',
     description:
-      'Bold, intense, and commanding. Notes of dark chocolate, smoky cedar, and dried cherry — our darkest roast for those who drink coffee with purpose. Named for Kukulkan, the feathered serpent god of the Maya. Single origin from the highlands of Copán, Honduras.',
+      'Our own dark roast, launching in February 2027. Named for the feathered serpent of the Maya. We plan to source it from the highlands of Copán, Honduras, and will publish the producer, altitude and tasting notes before it goes on sale.',
     roast: 'Dark Roast',
-    origin: 'Copán, Honduras',
-    process: 'Washed',
-    altitude: '1,300–1,700 masl',
+    origin: 'Copán, Honduras (planned)',
+    process: 'To be confirmed',
+    altitude: 'To be confirmed',
     prices: { 'Whole Bean 16oz': 52 },
     image: '/images/kukulkan.jpg',
     brand: 'Mayan Origin Coffee Co.',
     comingSoon: true,
-    metaTitle: 'Kukulkan Dark Roast — Single Origin Honduras Coffee | Mayan Origin',
-    metaDescription: 'Kukulkan Dark Roast — single origin specialty coffee from the Mayan Highlands of Copán, Honduras. 1,300–1,700 masl. Dark chocolate, smoky cedar, dried cherry. Private label by Mayan Origin Coffee Co. Ships direct from Honduras.',
+    metaTitle: 'Kukulkan Dark Roast Honduras Coffee, Launching 2027 | Mayan Origin',
+    metaDescription: 'Kukulkan is a dark roast from Mayan Origin, launching in February 2027. Named for the feathered serpent of the Maya. Join the list and we will email you when it is ready.',
   },
   // --- Curated partners (price high → low for anchoring) ---
   {
@@ -82,6 +85,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: 'Up to 1,800 masl',
     prices: { 'Whole Bean 16oz': 56, 'Ground 16oz': 56 },
+    notForSale: true,
     image: '/images/mythoz-classic-whole-bean.jpeg',
     secondaryImage: '/images/mythoz-classic-ground.jpeg',
     brand: 'Mythoz Coffee Roasters',
@@ -100,6 +104,7 @@ export const products: Product[] = [
     process: 'Natural + Washed',
     altitude: '1,000–1,300 masl',
     prices: { 'Ground 12oz': 45 },
+    notForSale: true,
     image: '/images/welchez-signature-blend.jpeg',
     brand: 'Café Welchez',
     metaTitle: 'Café Welchez Signature Blend — Honduras Specialty Coffee | Mayan Origin',
@@ -117,10 +122,11 @@ export const products: Product[] = [
     process: 'Natural + Washed',
     altitude: '1,000–1,300 masl',
     prices: { 'Ground 12oz': 40 },
+    notForSale: true,
     image: '/images/welchez-house-blend.jpeg',
     brand: 'Café Welchez',
     metaTitle: 'Café Welchez House Blend — Honduras Specialty Coffee | Mayan Origin',
-    metaDescription: 'Café Welchez House Blend — small-batch Honduras specialty coffee from Copán. Natural + washed arabica blend: dark chocolate, caramel, bright acidity. Fifth-generation family farm. Ships from Honduras.',
+    metaDescription: 'Café Welchez House Blend — small-batch Honduras specialty coffee from Copán. Natural + washed arabica blend: dark chocolate, caramel, bright acidity. Fifth-generation family farm.',
     ingredients: '100% Arabica Coffee — Copán, Honduras. Blend of natural and washed process beans. Nothing added.',
   },
   {
@@ -134,6 +140,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: '1,550 masl',
     prices: { 'Ground 16oz': 38 },
+    notForSale: true,
     image: '/images/sigua-finca-el-zapote.webp',
     brand: 'Sigua Coffee',
     metaTitle: 'Sigua Coffee Finca El Zapote — Single Origin Honduras Coffee | Mayan Origin',
@@ -151,6 +158,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: '1,000–1,300 masl',
     prices: { 'Ground 12oz': 35 },
+    notForSale: true,
     image: '/images/welchez-santa-isabel.jpeg',
     brand: 'Café Welchez',
     metaTitle: 'Café Welchez Santa Isabel — Single Origin Honduras Coffee | Mayan Origin',
@@ -168,6 +176,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: 'High altitude Honduras',
     prices: { 'Whole Bean 12oz': 33, 'Ground 12oz': 31 },
+    notForSale: true,
     image: '/images/cafe-maya-coffee-club.webp',
     secondaryImage: '/images/cafe-maya-coffee-club-ground.webp',
     brand: 'Café Maya',
@@ -186,6 +195,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: 'High altitude Honduras',
     prices: { 'Ground 12oz': 27 },
+    notForSale: true,
     image: '/images/cafe-maya-reserva.webp',
     brand: 'Café Maya',
     metaTitle: 'Café Maya Reserva — Premium Honduras Coffee | Mayan Origin',
@@ -203,6 +213,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: 'High altitude Honduras',
     prices: { 'Ground 12oz': 23 },
+    notForSale: true,
     image: '/images/cafe-maya-de-palo.webp',
     brand: 'Café Maya',
     metaTitle: 'Café Maya De Palo — Traditional Honduras Coffee | Mayan Origin',
@@ -220,6 +231,7 @@ export const products: Product[] = [
     process: 'Washed',
     altitude: 'High altitude Honduras',
     prices: { 'Ground 14oz': 27 },
+    notForSale: true,
     image: '/images/cafe-1930.webp',
     brand: 'Café 1930',
     metaTitle: 'Café 1930 — 100% Hondureño Coffee | Mayan Origin',
@@ -227,6 +239,14 @@ export const products: Product[] = [
     ingredients: '100% Arabica Coffee — Honduras. Roasted and ground. Nothing added.',
   },
 ];
+
+/** True only when we can actually sell and ship the product. */
+export function isOrderable(p: Product): boolean {
+  return !p.comingSoon && !p.notForSale;
+}
+
+/** The store is open once at least one product can be ordered. Cart, banner and shipping copy depend on it. */
+export const STORE_OPEN = products.some(isOrderable);
 
 export function getProductBySlug(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);

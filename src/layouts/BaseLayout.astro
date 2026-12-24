@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NotifyModal from '../components/NotifyModal.astro';
+import { STORE_OPEN } from '../data/products';
 
 const formspreeId = import.meta.env.PUBLIC_FORMSPREE_ID || '';
 
@@ -89,7 +90,7 @@ const ogImageUrl = ogImage
       "name": "Mayan Origin Coffee",
       "url": "https://mayanorigin.com",
       "logo": "https://mayanorigin.com/logo.png",
-      "description": "Single-origin coffee from Copán, Honduras. Packed fresh and shipped directly to your door.",
+      "description": "Honduras coffee brand with house roasts named after Maya gods, launching February 2027.",
       "foundingLocation": { "@type": "Place", "name": "Copán, Honduras" },
       "areaServed": "US",
       "sameAs": [
@@ -104,7 +105,7 @@ const ogImageUrl = ogImage
       "@type": "WebSite",
       "name": "Mayan Origin Coffee",
       "url": "https://mayanorigin.com",
-      "description": "Premium single-origin coffee from Copán, Honduras. Private label roasts named after Mayan gods — Balam, Mut, and Kukulkan.",
+      "description": "Honduras coffee and Maya culture. House roasts Balam, Mut and Kukulkan launch in February 2027.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -124,7 +125,7 @@ const ogImageUrl = ogImage
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" /></noscript>
   </head>
-  <body data-formspree-id={formspreeId}>
+  <body data-formspree-id={formspreeId} data-store-open={String(STORE_OPEN)}>
     <div class="site-top">
       <div class="banner-wrap">
         <div id="shippingBanner" class="shipping-banner" hidden>
@@ -146,10 +147,16 @@ const ogImageUrl = ogImage
         var FREE_THRESHOLD = 120;
         var MIN_PRODUCT_PRICE = 27;
 
+        var STORE_OPEN = document.body.dataset.storeOpen === 'true';
         function updateBanner() {
           var banner = document.getElementById('shippingBanner');
           var text = document.getElementById('shippingBannerText');
           if (!banner || !text) return;
+          if (!STORE_OPEN) {
+            banner.hidden = false;
+            text.textContent = 'Our first coffees launch in February 2027';
+            return;
+          }
 
           var cart = [];
           try { cart = JSON.parse(localStorage.getItem('mo_cart') || '[]'); } catch(e) {}

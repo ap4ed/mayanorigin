@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import Stripe from 'stripe';
-import { products } from '../../data/products';
+import { products, isOrderable } from '../../data/products';
 
 export const POST: APIRoute = async ({ request }) => {
   const stripeKey = import.meta.env.STRIPE_SECRET_KEY;
@@ -45,6 +45,12 @@ export const POST: APIRoute = async ({ request }) => {
     if (!product) {
       return new Response(JSON.stringify({ error: `Unknown product: ${item.slug}` }), {
         status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (!isOrderable(product)) {
+      return new Response(JSON.stringify({ error: `${product.name} is not available to order yet.` }), {
+        status: 409,
         headers: { 'Content-Type': 'application/json' },
       });
     }

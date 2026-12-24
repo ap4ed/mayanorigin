@@ -1,6 +1,6 @@
 ---
 import type { Product } from '../data/products';
-import { getStartingPrice } from '../data/products';
+import { getStartingPrice, isOrderable } from '../data/products';
 
 interface Props {
   product: Product;
@@ -8,6 +8,7 @@ interface Props {
 
 const { product } = Astro.props;
 const startingPrice = getStartingPrice(product);
+const orderable = isOrderable(product);
 const isComingSoon = product.comingSoon === true;
 ---
 
@@ -31,12 +32,12 @@ const isComingSoon = product.comingSoon === true;
       <h2 class="card-name">{product.name}</h2>
     </a>
     <p class="card-subtitle">{product.brand ?? product.subtitle}</p>
-    {isComingSoon ? (
-      <p class="card-price coming-soon-text">Coming Soon</p>
+    {!orderable ? (
+      <p class="card-price coming-soon-text">{isComingSoon ? 'Coming Soon' : 'Not available yet'}</p>
     ) : (
       <p class="card-price">From <strong>${startingPrice}</strong></p>
     )}
-    {isComingSoon ? (
+    {!orderable ? (
       <button type="button" class="btn btn-outline card-cta coming-soon-btn" data-notify={product.name}>Notify Me</button>
     ) : (
       <a href={`/shop/${product.slug}/`} class="btn btn-primary card-cta">Shop Now</a>

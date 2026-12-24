@@ -1,0 +1,58 @@
+---
+// Email signup shown at the end of blog posts. Posts to the same Formspree form as NotifyModal.
+const page = Astro.url.pathname;
+---
+
+<section class="launch-signup" aria-labelledby="launchSignupTitle">
+  <h2 id="launchSignupTitle">Coffee named after Maya gods</h2>
+  <p>We're a small Honduras coffee brand launching in February 2027. Leave your email and we'll tell you when the first bags are ready.</p>
+  <form id="launchSignupForm">
+    <label for="launchEmail" class="ls-label">Email address</label>
+    <div class="ls-row">
+      <input type="email" id="launchEmail" name="email" placeholder="you@example.com" required autocomplete="email" />
+      <button type="submit" class="btn btn-primary">Tell me at launch</button>
+    </div>
+    <input type="hidden" name="product" value="Launch list" />
+    <input type="hidden" name="page" value={page} />
+    <input type="hidden" name="_subject" value="Mayan Origin: Launch list signup" />
+    <input type="text" name="_gotcha" class="ls-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  </form>
+  <p class="ls-status" id="launchSignupStatus" role="status"></p>
+</section>
+
+<script>
+  const form = document.getElementById('launchSignupForm') as HTMLFormElement | null;
+  const status = document.getElementById('launchSignupStatus');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button') as HTMLButtonElement;
+    btn.disabled = true;
+    if (status) status.textContent = 'Sending…';
+    try {
+      const res = await fetch(`https://formspree.io/f/${document.body.dataset.formspreeId || ''}`, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.hidden = true;
+      if (status) status.textContent = "You're on the list. We'll email you when we launch.";
+      (window as any).gtag?.('event', 'generate_lead', { method: 'blog_signup' });
+    } catch {
+      btn.disabled = false;
+      if (status) status.textContent = "That didn't go through. Please try again or email hello@mayanorigin.com.";
+    }
+  });
+</script>
+
+<style>
+  .launch-signup { background: var(--green); color: #fff; border-radius: 8px; padding: 1.75rem; margin-top: 2.5rem; max-width: 680px; font-family: 'DM Sans', sans-serif; }
+  .launch-signup h2 { color: #fff; font-size: 1.3rem; margin: 0 0 0.5rem; }
+  .launch-signup p { margin: 0 0 1rem; line-height: 1.6; color: rgba(255,255,255,0.85); }
+  .ls-label { display: block; font-size: 0.85rem; margin-bottom: 0.35rem; }
+  .ls-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .ls-row input { flex: 1 1 220px; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: var(--text); background: #fff; }
+  .ls-trap { position: absolute; left: -9999px; }
+  .launch-signup .ls-status { margin: 0.75rem 0 0; }
+  .launch-signup .ls-status:empty { display: none; }
+</style>

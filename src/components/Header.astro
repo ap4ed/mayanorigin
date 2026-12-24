@@ -1,4 +1,6 @@
 ---
+import { STORE_OPEN } from '../data/products';
+
 const brands = [
   { slug: 'mayan-origin', name: 'Mayan Origin' },
   { slug: 'cafe-welchez', name: 'Café Welchez' },
@@ -50,7 +52,7 @@ const { pathname } = Astro.url;
 
     <!-- Cart icon + hamburger -->
     <div class="header-actions">
-      <a href="/cart/" class="cart-btn" aria-label="View cart">
+      {STORE_OPEN && <a href="/cart/" class="cart-btn" aria-label="View cart">
         <!-- Shopping bag SVG -->
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -58,7 +60,7 @@ const { pathname } = Astro.url;
           <path d="M16 10a4 4 0 0 1-8 0"/>
         </svg>
         <span class="cart-count" id="cartCount" aria-live="polite">0</span>
-      </a>
+      </a>}
 
       <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
